@@ -31,7 +31,8 @@ void *PrintHello(int newsockfd) /* Each thread runs this function */
     /* read message from client */
 
     bzero(buffer, MAX_INPUT_SIZE);
-    n = ?????
+    // n = ?????
+    n = read(newsockfd,buffer,MAX_INPUT_SIZE-1);
     if (n < 0) error("ERROR reading from socket");
 
     printf("Here is the message: %s\n", buffer);
@@ -42,7 +43,8 @@ void *PrintHello(int newsockfd) /* Each thread runs this function */
     printf("Sending reply %s\n", buffer);
 
     strcpy(msg, "I got your message");
-    n = ?????
+    // n = ?????
+    n = write(newsockfd, msg, strlen(msg));
     if (n < 0) 
       error("ERROR writing to socket");
 
@@ -66,7 +68,8 @@ int main(int argc, char *argv[])
 
      /* create socket */
 
-     sockfd = ?????
+    //  sockfd = ?????
+    sockfd = socket(AF_INET, SOCK_STREAM, 0);
      if (sockfd < 0) 
         error("ERROR opening socket");
 
@@ -80,23 +83,27 @@ int main(int argc, char *argv[])
 
      /* bind socket to this port number on this machine */
 
-     if ?????
+    //  if ?????
+    if (bind(sockfd, (struct sockaddr *) &serv_addr, sizeof(serv_addr)) < 0)
               error("ERROR on binding");
     
      while(1)
        {
 	 /* listen for incoming connection requests */
 
-	 ?????
+	//  ?????
+    listen(sockfd,5);
 	 clilen = sizeof(cli_addr);
 
 	 /* accept a new request, create a newsockfd */
 
-	 newsockfd = ?????
+	//  newsockfd = ?????
+    newsockfd = accept(sockfd, (struct sockaddr *) &cli_addr, &clilen);
 	 if (newsockfd < 0) 
 	   error("ERROR on accept");
 
-	 rc = pthread_create(?????);
+	//  rc = pthread_create(?????);
+    rc = pthread_create(&thread_id, NULL, (void *)PrintHello, newsockfd);
 
 	 if (rc){
 	   printf("ERROR; return code from pthread_create() is %d\n", rc);

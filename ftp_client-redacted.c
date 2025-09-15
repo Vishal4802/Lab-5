@@ -22,7 +22,9 @@ int main(int argc, char **argv)
 		exit(0);
 	}
 	/* create socket "s"*/
-	?????
+	// ?????
+    s = socket(AF_INET, SOCK_STREAM, 0);
+
 	if(s<0)
 	{
 		perror("socket");
@@ -31,7 +33,8 @@ int main(int argc, char **argv)
 	saddr.sin_family=AF_INET;
 
 	/*  supply port number in a format that the network can read */
-	saddr.sin_port= ???
+	// saddr.sin_port= ???
+	saddr.sin_port = htons(PORT);
 
 	if(inet_pton(AF_INET,argv[1],&saddr.sin_addr)<=0)
 	{
@@ -39,7 +42,9 @@ int main(int argc, char **argv)
 		exit(0);
 	}
 	/* connect socket, if doesn't connect print error */	
-	???????
+	// ???????
+	if (connect(s,(struct sockaddr *)&saddr,sizeof(saddr)) < 0) 
+        error("ERROR connecting");
 
 	write(s,argv[2],strlen(argv[2]));
 	if((fp=fopen(argv[2],"r"))==NULL)
@@ -56,11 +61,16 @@ int main(int argc, char **argv)
 		if(feof(fp))
 			break;
 		/* write contents of buff to the socket */
-		????
+		// ????
+		write(s, buff, strlen(buff));
 		/* read acknowledgement */
-		????
+		// ????
+		read(s, ACK, 2);
 	}
 	/* close file handle */
-	????
-	/* close socket*/
+	// ????
+	fclose(fp);
+
+	/* close socket */
+	close(s);
 }
